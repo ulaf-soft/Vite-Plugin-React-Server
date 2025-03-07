@@ -1,9 +1,9 @@
 import type { PipeableStream } from "react-dom/server";
 import { createLogger } from "vite";
 import {
-  collectManifestCss,
+  collectManifestClientFiles,
   collectModuleGraphCss,
-} from "../collect-css-manifest.js";
+} from "../collect-manifest-client-files.js";
 import { DEFAULT_CONFIG } from "../config/defaults.js";
 import { resolvePage } from "../resolvePage.js";
 import { resolveProps } from "../resolveProps.js";
@@ -51,13 +51,20 @@ export async function createHandler<T>(
 
   const getCss = streamOptions.serverManifest
     ? (id: string) =>
-        collectManifestCss(
-          streamOptions.serverManifest!,
-          root,
-          id,
-          streamOptions.onCssFile
-        )
-    : (id: string) => collectModuleGraphCss(streamOptions.moduleGraph!, id);
+        collectManifestClientFiles({
+          manifest: streamOptions.serverManifest!,
+          root: root,
+          pagePath: id,
+          onCss: streamOptions.onCssFile,
+          moduleBase: pluginOptions.moduleBase,
+          preserveModulesRoot: pluginOptions.build.preserveModulesRoot,
+        }).cssFiles
+    : (id: string) =>
+        collectModuleGraphCss({
+          moduleGraph: streamOptions.moduleGraph!,
+          pagePath: id,
+          onCss: streamOptions.onCssFile,
+        });
 
   const loadWithCss = async (id: string, parentUrl: string) => {
     try {

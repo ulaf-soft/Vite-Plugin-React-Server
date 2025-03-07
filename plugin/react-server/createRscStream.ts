@@ -3,31 +3,9 @@ import * as React from "react";
 import { renderToPipeableStream } from "react-server-dom-esm/server.node";
 import type { PipeableStreamOptions } from "../worker/types.js";
 import type { Logger } from "vite";
+import { CssCollector } from "../components.js";
 
 
-// CSS collector component
-function CssCollector({
-  children,
-  cssFiles,
-}: {
-  children?: React.ReactNode;
-  cssFiles: string[];
-}) {
-  return React.createElement(
-    React.Fragment,
-    null,
-    ...cssFiles.map((css) => {
-      const url = css.startsWith('/') || css.startsWith('http') || css.startsWith('./') ? css : '/'+css
-      return React.createElement('link', {
-        key: css,
-        rel: 'stylesheet',
-        href: url,
-        precedence: 'high'
-      })
-    }),
-    children
-  );
-}
 
 export function createRscStream({
   Html,
@@ -56,7 +34,7 @@ export function createRscStream({
   const htmlIsFragment = Html == React.Fragment;
   const withCss = React.createElement(
     CssCollector,
-    { cssFiles },
+    { cssFiles, route },
     React.createElement(Page, props)
   )
   // Otherwise wrap with Html component
